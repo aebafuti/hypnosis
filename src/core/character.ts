@@ -1,4 +1,5 @@
 import faces from '../data/faces.json'
+import layout from '../data/layout.json'
 import dialogue from '../data/text/dialogue.json'
 import { loadImages } from './assets'
 import { REACTION_KEYS, type Behavior, type ReactionKey } from './balance'
@@ -44,6 +45,16 @@ export const reactionsOf = (id: CharacterId): Reaction[] =>
 export const CHARACTERS = Object.keys(dialogue) as CharacterId[]
 /** 最初の相手。クリアすると、ほかの相手も選べるようになる */
 export const DEFAULT_CHARACTER: CharacterId = '1'
+
+const { common: commonLayout, ...layoutOverrides } = layout.character
+/** キャラクターごとに変えられる、立ち絵の位置と拡大率。width と height は画像の大きさなので変えられない */
+export type CharacterLayout = Partial<Pick<typeof commonLayout, 'x' | 'y' | 'scale'>>
+
+/** そのキャラクターの立ち絵の配置。layout.json の番号の項目に書かれていなければ共通の値 */
+export const layoutOf = (id: CharacterId): typeof commonLayout => ({
+  ...commonLayout,
+  ...(layoutOverrides as Partial<Record<CharacterId, CharacterLayout>>)[id],
+})
 
 /** キャラクターごとの素材の場所。ファイル名の付け方はここだけで決める */
 export const characterFiles = {

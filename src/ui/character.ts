@@ -1,7 +1,6 @@
 import { assetUrl, hasAsset } from '../core/assets'
 import type { Behavior } from '../core/balance'
-import { characterFiles, faceSets, type CharacterId } from '../core/character'
-import layout from '../data/layout.json'
+import { characterFiles, faceSets, layoutOf, type CharacterId } from '../core/character'
 import { el, image, place, replay } from './dom'
 
 const POSES: Partial<Record<Behavior, string>> = { stare: 'near', approach: 'close', sleepy: 'lean', blank: 'lean' }
@@ -23,7 +22,9 @@ export class Character {
     this.pose = el('div', { class: 'chara-layer chara-pose', children: [breath] })
     this.reaction = el('div', { class: 'chara-layer', children: [this.pose] })
     this.element = el('div', { class: 'chara', children: [this.reaction] })
-    place(this.element, layout.character)
+    const layout = layoutOf(id)
+    place(this.element, layout)
+    this.element.style.scale = String(layout.scale)
   }
 
   setBehavior(behavior: Behavior): void {

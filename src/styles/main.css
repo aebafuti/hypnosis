@@ -136,8 +136,10 @@ button:focus-visible {
 
 /* ---------- 立ち絵 ---------- */
 
+/* 拡大率（layout.json の scale）を変えても、左右の中心と画面の下端あたりがずれないようにする */
 .chara {
   position: absolute;
+  transform-origin: 50% 90%;
 }
 
 .chara-layer {
