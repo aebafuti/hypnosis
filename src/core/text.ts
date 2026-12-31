@@ -1,6 +1,6 @@
 import ui from '../data/text/ui.json'
-import type { Behavior } from './balance'
-import { dialogues, type CharacterId, type Line } from './character'
+import { REACTION_KEYS, type Behavior, type BehaviorRule, type Command } from './balance'
+import { dialogues, reactionsOf, type CharacterId, type Line, type Reaction } from './character'
 import type { Random } from './rules'
 
 export { ui }
@@ -20,15 +20,35 @@ export function pickWinLine(character: CharacterId, random: Random = Math.random
   return lines[Math.floor(random() * lines.length)]!
 }
 
-/** 台詞を選ぶ関数を作る。同じ行動で前回と同じ台詞は続けて選ばない */
-export function createLinePicker(character: CharacterId, random: Random = Math.random): (behavior: Behavior) => Line {
-  const last = new Map<Behavior, string>()
-  return (behavior) => {
-    const lines = dialogues[character].lines[behavior]!
-    const choices = lines.length > 1 ? lines.filter((line) => line.id !== last.get(behavior)) : lines
+/** 無作為に選ぶ関数を作る。同じ key で前回と同じ台詞は続けて選ばない */
+function createPicker(random: Random) {
+  const last = new Map<string, string>()
+  return <T extends Line>(key: string, lines: T[]): T => {
+    const choices = lines.length > 1 ? lines.filter((line) => line.id !== last.get(key)) : lines
     const line = choices[Math.floor(random() * choices.length)]!
-    last.set(behavior, line.id)
+    last.set(key, line.id)
     return line
+  }
+}
+
+/** 行動の台詞を選ぶ関数を作る */
+export function createLinePicker(character: CharacterId, random: Random = Math.random): (behavior: Behavior) => Line {
+  const pick = createPicker(random)
+  return (behavior) => pick(behavior, dialogues[character].lines[behavior]!)
+}
+
+/** コマンドを受けたときのリアクション台詞を選ぶ関数を作る。番号の指定か、そのキャラクターの台詞がなければ undefined を返す */
+export function createReactionPicker(
+  character: CharacterId,
+  random: Random = Math.random,
+): (rule: BehaviorRule, command: Command) => Reaction | undefined {
+  const pick = createPicker(random)
+  return (rule, command) => {
+    const id = rule[REACTION_KEYS[command]]
+    if (!id) return undefined
+    // re001 なら re001a、re001b……のすべて。re001a ならその台詞だけ
+    const lines = reactionsOf(character).filter((line) => line.id === id || line.id.replace(/[a-z]$/, '') === id)
+    return lines.length > 0 ? pick(id, lines) : undefined
   }
 }
 

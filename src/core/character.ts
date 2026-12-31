@@ -1,7 +1,7 @@
 import faces from '../data/faces.json'
 import dialogue from '../data/text/dialogue.json'
 import { loadImages } from './assets'
-import type { Behavior } from './balance'
+import { REACTION_KEYS, type Behavior, type ReactionKey } from './balance'
 
 /** キャラクターの番号。dialogue.json に番号を足すと増える */
 export type CharacterId = keyof typeof dialogue
@@ -11,9 +11,16 @@ export interface Line {
   text: string
 }
 
+/** コマンドを受けたときの台詞 */
+export interface Reaction extends Line {
+  /** 言っている間だけ変える表情。書き方は faces.json と同じ。なければ変えない */
+  face?: string
+}
+
 /** そのキャラクターに出る行動の分だけ書く。書き忘れは text.test.ts で確かめる */
 interface Dialogue {
-  lines: Partial<Record<Behavior, Line[]>>
+  /** リアクション台詞のどれを使うかは、balance.json の行動ごとに番号で決める */
+  lines: Partial<Record<Behavior, Line[]>> & Partial<Record<ReactionKey, Reaction[]>>
   inner: Partial<Record<Behavior, Line>>
   win: Line[]
 }
@@ -29,6 +36,10 @@ interface Faces {
 
 export const dialogues: Record<CharacterId, Dialogue> = dialogue
 export const faceSets: Record<CharacterId, Faces> = faces
+
+/** そのキャラクターのリアクション台詞すべて */
+export const reactionsOf = (id: CharacterId): Reaction[] =>
+  Object.values(REACTION_KEYS).flatMap((key) => dialogues[id].lines[key] ?? [])
 
 export const CHARACTERS = Object.keys(dialogue) as CharacterId[]
 /** 最初の相手。クリアすると、ほかの相手も選べるようになる */
@@ -54,7 +65,8 @@ export function loadCharacter(id: CharacterId): Promise<void> {
   let loaded = loading.get(id)
   if (!loaded) {
     const { behaviors, complete, leave, bodies } = faceSets[id]
-    const faceNames = new Set([...Object.values(behaviors), complete, leave].filter((name) => name !== null))
+    const reactionFaces = reactionsOf(id).map((line) => line.face ?? null)
+    const faceNames = new Set([...Object.values(behaviors), ...reactionFaces, complete, leave].filter((name) => name !== null))
     loaded = loadImages([
       characterFiles.background(id),
       ...['a', ...new Set([...Object.values(bodies.behaviors), bodies.complete])].map((name) => characterFiles.body(id, name)),

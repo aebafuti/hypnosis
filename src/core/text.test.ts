@@ -1,8 +1,8 @@
 import files from 'virtual:asset-list'
 import { describe, expect, it } from 'vitest'
-import { balanceOf, BEHAVIORS, behaviorsOf } from './balance'
-import { CHARACTER_ICONS, CHARACTERS, characterFiles, DEFAULT_CHARACTER, dialogues, faceSets } from './character'
-import { boostText, createLinePicker, pickWinLine } from './text'
+import { balanceOf, BEHAVIORS, behaviorsOf, COMMANDS, REACTION_KEYS } from './balance'
+import { CHARACTER_ICONS, CHARACTERS, characterFiles, DEFAULT_CHARACTER, dialogues, faceSets, reactionsOf } from './character'
+import { boostText, createLinePicker, createReactionPicker, pickWinLine } from './text'
 
 const allLines = (id: (typeof CHARACTERS)[number]) => {
   const { lines, inner, win } = dialogues[id]
@@ -46,6 +46,55 @@ it('ボイスのファイル名は、どれかの台詞と一致する', () => {
   const known = new Set(CHARACTERS.flatMap((id) => allLines(id).map((line) => characterFiles.voice(id, line.id))))
   const voices = files.filter((file) => file.startsWith('audio/voice/'))
   expect(voices.filter((file) => !known.has(file.replace(/\.\w+$/, '')))).toEqual([])
+})
+
+describe('リアクション台詞', () => {
+  const rule = { advice: 'chat', reHypnosis: 're001', reObserve: 're004a' } as const
+
+  it('番号で指定すると、そのパターンをどれも使い、同じ台詞を続けない', () => {
+    const pick = createReactionPicker('1')
+    const patterns = reactionsOf('1').filter((line) => line.id.startsWith('re001')).map((line) => line.id)
+    const seen = new Set<string>()
+    let previous = ''
+    for (let i = 0; i < 100; i++) {
+      const { id } = pick(rule, 'hypnosis')!
+      if (patterns.length > 1) expect(id).not.toBe(previous)
+      seen.add(id)
+      previous = id
+    }
+    expect([...seen].sort()).toEqual(patterns.sort())
+  })
+
+  it('パターンまで指定すると、その台詞だけを使う。指定がなければ何も言わない', () => {
+    const pick = createReactionPicker('1')
+    for (let i = 0; i < 10; i++) expect(pick(rule, 'observe')?.id).toBe('re004a')
+    expect(pick(rule, 'chat')).toBeUndefined()
+  })
+
+  it('リアクション台詞のあるキャラクターには、対局に出る行動で指定した番号の台詞がすべてある', () => {
+    for (const id of CHARACTERS.filter((id) => reactionsOf(id).length > 0)) {
+      const balance = balanceOf(id)
+      const pick = createReactionPicker(id)
+      for (const behavior of behaviorsOf(balance)) {
+        const own = balance.behaviors[behavior]
+        for (const command of COMMANDS) {
+          const key = REACTION_KEYS[command]
+          if (own[key] !== undefined) expect(pick(own, command), `${id}: ${behavior}.${key}`).toBeDefined()
+        }
+      }
+    }
+  })
+
+  it('表情の名前は、画像か faces.json にある', () => {
+    for (const id of CHARACTERS) {
+      const assigned = Object.values(faceSets[id].behaviors)
+      for (const { id: lineId, face } of reactionsOf(id)) {
+        if (!face) continue
+        const known = assigned.includes(face) || files.includes(characterFiles.face(id, face))
+        expect(known, `${id}: ${lineId} ${face}`).toBe(true)
+      }
+    }
+  })
 })
 
 it('勝利の台詞をまんべんなく選ぶ', () => {

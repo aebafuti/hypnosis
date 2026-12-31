@@ -79,6 +79,36 @@
       ],
       "noreact": [
         { "id": "017a", "text": "――――" }
+      ],
+      "reHypnosis": [
+        { "id": "re001a", "text": "え、なに……？", "face": "face_hypnosis" },
+        { "id": "re001b", "text": "あれ……？", "face": "face_hypnosis" },
+        { "id": "re005a", "text": "あ、れ……？", "face": "face_hypnosis" },
+        { "id": "re006a", "text": "…………？", "face": "face_hypnosis" },
+        { "id": "re009a", "text": "ぁ……", "face": "face_hypnosis" },
+        { "id": "re009b", "text": "ん……ぅ……", "face": "face_hypnosis" },
+        { "id": "re010a", "text": "や、やめて……っ", "face": "face_panic" },
+        { "id": "re010b", "text": "そういうの、\nいいですから……！", "face": "face_frown" }
+      ],
+      "reChat": [
+        { "id": "re002a", "text": "はあ……" },
+        { "id": "re002b", "text": "ふーん……" },
+        { "id": "re007a", "text": "そうなんですか", "face": "face_avert" },
+        { "id": "re008a", "text": "そういうことですか", "face": "face_avert" },
+        { "id": "re013a", "text": "……はっ", "face": "face_confused" },
+        { "id": "re013b", "text": "い、いま、\nわたし……？", "face": "face_confused" },
+        { "id": "re014a", "text": "……それで？" }
+      ],
+      "reSilence": [
+        { "id": "re003a", "text": "…………" },
+        { "id": "re016a", "text": "えっと……\nなんだっけ……", "face": "face_confused" },
+        { "id": "re017a", "text": "すぅ……", "face": "face_sleepy" },
+        { "id": "re018a", "text": "……ふぅ", "face": "face_avert" }
+      ],
+      "reObserve": [
+        { "id": "re004a", "text": "……なんです？" , "face": "face_frown"},
+        { "id": "re020a", "text": "じろじろ\n見ないでください", "face": "face_frown" },
+        { "id": "re021a", "text": "な、なんでも\nないです……！", "face": "face_panic" }
       ]
     },
     "inner": {
@@ -187,6 +217,39 @@
         { "id": "037a", "text": "ツラ貸せや、コラ" },
         { "id": "037b", "text": "この距離で\n同じこと言ってみろよ" },
         { "id": "037c", "text": "逃げんなよ\nこっち見ろ" }
+      ],
+      "reHypnosis": [
+        { "id": "re001a", "text": "あ？　なんだ……？", "face": "face_hypnosis" },
+        { "id": "re001b", "text": "……んだ、これ", "face": "face_hypnosis" },
+        { "id": "re005a", "text": "な、ん……？", "face": "face_hypnosis" },
+        { "id": "re006a", "text": "…………あ？", "face": "face_hypnosis" },
+        { "id": "re009a", "text": "ぁ……", "face": "face_hypnosis" },
+        { "id": "re009b", "text": "ぅ、あ……", "face": "face_hypnosis" },
+        { "id": "re010a", "text": "やめろ、コラ……！", "face": "face_anger" },
+        { "id": "re010b", "text": "効か、ねえ……！", "face": "face_frown" },
+        { "id": "re011a", "text": "オラァッ！", "face": "face_punch" },
+        { "id": "re012a", "text": "テメェ、\n聞いてんのか！", "face": "face_anger" }
+      ],
+      "reChat": [
+        { "id": "re002a", "text": "あっそ" },
+        { "id": "re002b", "text": "……で？" },
+        { "id": "re007a", "text": "へえ、そうかよ" },
+        { "id": "re008a", "text": "……ならいいけどよ" },
+        { "id": "re013a", "text": "……ハッ！", "face": "face_panic" },
+        { "id": "re013b", "text": "お、オレ、\nいま……？", "face": "face_panic" },
+        { "id": "re014a", "text": "……続けろよ" },
+        { "id": "re015a", "text": "だろ？\nわかってんじゃねえか", "face": "face_smug" }
+      ],
+      "reSilence": [
+        { "id": "re003a", "text": "…………" },
+        { "id": "re018a", "text": "……ふぅ" },
+        { "id": "re019a", "text": "ハッ、\nビビって声も出ねえか", "face": "face_smug" }
+      ],
+      "reObserve": [
+        { "id": "re004a", "text": "……んだよ" },
+        { "id": "re020a", "text": "ジロジロ\n見てんじゃねえ！", "face": "face_anger" },
+        { "id": "re021a", "text": "な、なに\n見てんだよ……！", "face": "face_panic" },
+        { "id": "re022a", "text": "チッ、\n避けてんじゃねえ！", "face": "face_anger" }
       ]
     },
     "inner": {

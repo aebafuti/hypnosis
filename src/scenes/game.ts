@@ -1,9 +1,9 @@
 import { sound } from '../audio/sound'
 import { balanceOf, type Command } from '../core/balance'
-import { characterFiles, dialogues, type CharacterId, type Line } from '../core/character'
+import { characterFiles, dialogues, type CharacterId, type Line, type Reaction } from '../core/character'
 import { markCleared } from '../core/progress'
 import { adviceFor, createGame, takeTurn, type Outcome, type TurnResult } from '../core/rules'
-import { createLinePicker, fill, pickWinLine, ui } from '../core/text'
+import { createLinePicker, createReactionPicker, fill, pickWinLine, ui } from '../core/text'
 import { Timeline } from '../core/timeline'
 import { AilmentList } from '../ui/ailments'
 import { Bubble } from '../ui/bubble'
@@ -21,6 +21,8 @@ import type { Navigation, Scene } from './scene'
 
 /** 警戒心がこれ以上上がったら、立ち絵を震わせる */
 const SHAKE_ALERT = 20
+/** リアクション台詞を読めるように、変動を見せる時間を延ばす */
+const REACTION_TIME = 1200
 
 export function gameScene(go: Navigation, characterId: CharacterId): Scene {
   const balance = balanceOf(characterId)
@@ -28,6 +30,7 @@ export function gameScene(go: Navigation, characterId: CharacterId): Scene {
   let disposed = false
 
   const pickLine = createLinePicker(characterId)
+  const pickReaction = createReactionPicker(characterId)
   const timeline = new Timeline()
   const character = new Character(characterId)
   const status = new StatusPanel()
@@ -92,18 +95,23 @@ export function gameScene(go: Navigation, characterId: CharacterId): Scene {
     await timeline.wait(450)
 
     const wasCalm = state.alert < balance.awakeAlert
+    // 次の行動に変わる前に、コマンドを受けた行動から選ぶ
+    const reaction = pickReaction(balance.behaviors[state.behavior], command)
     const result = takeTurn(state, command)
     state = result.state
-    await showChanges(command, result, wasCalm)
+    await showChanges(command, result, wasCalm, reaction)
     if (disposed) return
 
     if (state.outcome) await finish(state.outcome)
     else startTurn()
   }
 
-  async function showChanges(command: Command, result: TurnResult, wasCalm: boolean): Promise<void> {
+  async function showChanges(command: Command, result: TurnResult, wasCalm: boolean, reaction?: Reaction): Promise<void> {
     const { depthChange, alertChange, endDepthChange, endAlertChange, gained, attack } = result
     if (attack) showAttack(attack)
+    if (reaction) bubble.say(reaction.text)
+    if (reaction?.face) character.showFace(reaction.face)
+    const spoken = reaction && speak(reaction)
     status.depth.set(state.depth - endDepthChange)
     status.depth.showChange(depthChange)
     status.alert.set(state.alert - endAlertChange)
@@ -112,7 +120,7 @@ export function gameScene(go: Navigation, characterId: CharacterId): Scene {
     else if (command === 'hypnosis' && depthChange > 0) character.react('sway')
     const warned = state.alert - endAlertChange >= balance.awakeAlert
     if (wasCalm && warned) sound.playSe('se_warning')
-    await timeline.wait(attack ? 1000 : 750)
+    await timeline.wait(reaction ? REACTION_TIME : attack ? 1000 : 750)
 
     if (endDepthChange !== 0 || endAlertChange !== 0) {
       status.depth.set(state.depth)
@@ -129,6 +137,8 @@ export function gameScene(go: Navigation, characterId: CharacterId): Scene {
       toast(element, fill(ui.game.gained, { name: ui.ailments[id].name }), good)
       await timeline.wait(900)
     }
+    // 次の台詞で、リアクションのボイスが途切れないようにする
+    if (spoken) await timeline.waitFor(spoken)
   }
 
   function showAttack(attack: 'hit' | 'evaded'): void {

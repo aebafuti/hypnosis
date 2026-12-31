@@ -28,6 +28,20 @@ export class Timeline {
     this.release?.()
   }
 
+  /** ボイスなどが終わるまで待つ。wait と同じく、タップで飛ばせる */
+  waitFor(task: Promise<unknown>): Promise<void> {
+    if (this.skipping) return Promise.resolve()
+    return new Promise((resolve) => {
+      const finish = () => {
+        // 飛ばした後に終わったときは、次の演出の待ち時間に触らない
+        if (this.release === finish) this.release = null
+        resolve()
+      }
+      this.release = finish
+      void task.then(finish)
+    })
+  }
+
   wait(ms: number): Promise<void> {
     if (this.skipping) return Promise.resolve()
     return new Promise((resolve) => {

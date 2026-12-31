@@ -8,8 +8,20 @@ export type Command = (typeof COMMANDS)[number]
 export type Behavior = keyof typeof common.behaviors
 export type Ailment = keyof typeof common.ailments
 
-/** 相手の行動がコマンドに与える影響。書かれていない項目は影響なし */
-export interface BehaviorRule {
+/** コマンドごとの、リアクション台詞の項目名。balance.json と dialogue.json で同じ名前を使う */
+export const REACTION_KEYS = {
+  hypnosis: 'reHypnosis',
+  chat: 'reChat',
+  silence: 'reSilence',
+  observe: 'reObserve',
+} as const satisfies Record<Command, string>
+export type ReactionKey = (typeof REACTION_KEYS)[Command]
+
+/**
+ * 相手の行動がコマンドに与える影響。書かれていない項目は影響なし。
+ * リアクション台詞は番号（re001）で指定する。re001a のように書くと、その台詞だけを使う
+ */
+export interface BehaviorRule extends Partial<Record<ReactionKey, string>> {
   advice: Command
   /** 対処に1ターン取られる行動。2回続けては出ない */
   hard?: boolean

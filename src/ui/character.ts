@@ -33,6 +33,11 @@ export class Character {
     this.pose.dataset.pose = POSES[behavior] ?? ''
   }
 
+  /** 表情だけを一時的に変える。次の行動か決着で元に戻る */
+  showFace(name: string): void {
+    this.setFace(name)
+  }
+
   react(kind: 'sway' | 'shake'): void {
     this.reaction.classList.remove('sway', 'shake')
     replay(this.reaction, kind)
