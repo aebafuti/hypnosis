@@ -75,6 +75,6 @@
   },
   "credits": {
     "title": "クレジット",
-    "items": [{ "label": "◇BGM", "value": "ayato sound create" },{ "label": "◇SE", "value": "RPGツクール2000ハンドブック\nくらげ工匠\n月に憑かれたピエロ" },{ "label": "◇声", "value": "irodori-TTS" }]
+    "items": [{ "label": "◇BGM", "value": "ayato sound create" },{ "label": "◇SE", "value": "RPGツクール2000ハンドブック\nくらげ工匠\n月に憑かれたピエロ" },{ "label": "◇背景", "value": "（株）キューン・プラント" },{ "label": "◇声", "value": "irodori-TTS" }]
   }
 }
