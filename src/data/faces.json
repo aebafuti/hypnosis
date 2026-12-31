@@ -1,0 +1,50 @@
+{
+  "1": {
+    "behaviors": {
+      "normal": null,
+      "careless": null,
+      "calm": "face_smug",
+      "provoke": "face_smug",
+      "question": "face_exasperated",
+      "avert": "face_avert",
+      "doubt": "face_frown",
+      "stare": "face_frown",
+      "reject": "face_frown",
+      "think": "face_confused",
+      "bluff": "face_panic",
+      "resist": "face_panic",
+      "last": "face_frown",
+      "sleepy": "face_sleepy",
+      "mute": "face_hollow",
+      "blank": "face_hollow",
+      "noreact": "face_hollow"
+    },
+    "complete": "face_complete",
+    "leave": null,
+    "bodies": { "behaviors": {}, "complete": "b" }
+  },
+  "2": {
+    "behaviors": {
+      "normal": null,
+      "careless": null,
+      "calm": "face_smug",
+      "provoke": "face_smug",
+      "question": "face_exasperated",
+      "doubt": "face_frown",
+      "stare": "face_frown",
+      "reject": "face_frown",
+      "last": "face_frown",
+      "mute": "face_hollow",
+      "blank": "face_hollow",
+      "noreact": "face_hollow",
+      "threat": "face_anger",
+      "punch": "face_punch",
+      "waver": "face_panic",
+      "boast": "face_smug",
+      "approach": "face_frown"
+    },
+    "complete": "face_complete",
+    "leave": null,
+    "bodies": { "behaviors": { "punch": "b" }, "complete": "c" }
+  }
+}

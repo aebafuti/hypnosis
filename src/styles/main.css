@@ -1,0 +1,957 @@
+:root {
+  --ink: #1b152d;
+  --text: #fffaff;
+  --muted: #cfc3ea;
+  --line: #bda3df;
+  --panel: linear-gradient(#282342c4, #17132fc4 50%, #1f1839c4);
+  --panel-solid: linear-gradient(#282342f0, #17132ff0 50%, #1f1839f0);
+  --edge: linear-gradient(#f9e8ff, #b5a0df 50%, #a68cda);
+  --pink: linear-gradient(90deg, #db35ae, #f34cd6 50%, #cc73ff);
+  --blue: linear-gradient(90deg, #5547f4, #7066ff 50%, #aaa2ff);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  overflow: hidden;
+}
+
+body {
+  position: fixed;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  contain: strict;
+  background: #0d0a18;
+  color: var(--text);
+  font: 700 32px / 1.4 'Noto Serif JP', serif;
+  /* 単語の途中で改行しない（未対応のブラウザでは通常の改行になる） */
+  word-break: auto-phrase;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 1080×1920の座標系のまま配置し、core/stage.tsが画面に合わせて拡縮する */
+#stage {
+  position: absolute;
+  overflow: hidden;
+  background-size: cover;
+  transform-origin: 0 0;
+}
+
+img {
+  pointer-events: none;
+}
+
+ul {
+  list-style: none;
+}
+
+button {
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 5px solid #fff;
+  outline-offset: 4px;
+}
+
+/* ---------- 共通の枠 ---------- */
+
+.panel {
+  position: relative;
+  background: var(--panel);
+  border-radius: 19px;
+  box-shadow:
+    0 0 0 1.5px #0e0a245c,
+    inset 0 0 0 5px transparent,
+    inset 0 0 0 6px #dbbaff33;
+}
+
+/* 半透明の背景に、グラデーションの縁だけを重ねる */
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2.3px;
+  border-radius: inherit;
+  background: var(--edge);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  animation: fade-in 0.4s;
+}
+
+.menu-button {
+  min-width: 300px;
+  height: 112px;
+  padding: 0 40px;
+  font-size: 42px;
+  background: var(--panel-solid);
+}
+
+.menu-button.primary,
+.sound-button.primary,
+.menu-button:active {
+  background: linear-gradient(#8a5fb0f0, #5b3f88f0 50%, #472d73f0);
+}
+
+.menu-button:active {
+  transform: translateY(3px);
+}
+
+.menu-row {
+  display: flex;
+  gap: 28px;
+  justify-content: center;
+}
+
+.sound-button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+}
+
+.sound-button .icon {
+  width: 46px;
+}
+
+/* ---------- 立ち絵 ---------- */
+
+.chara {
+  position: absolute;
+}
+
+.chara-layer {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 90%;
+}
+
+.chara-image {
+  position: absolute;
+  inset: 0;
+}
+
+.chara-breath {
+  animation: breath 5s ease-in-out infinite;
+}
+
+.chara-pose {
+  transition: transform 0.9s ease-in-out;
+}
+
+.chara-pose[data-pose='near'] {
+  transform: scale(1.05);
+}
+
+.chara-pose[data-pose='close'] {
+  transform: translateY(120px) scale(1.15);
+}
+
+.chara-pose[data-pose='lean'] {
+  transform: rotate(-1.8deg);
+}
+
+.sway {
+  animation: sway 1.4s ease-in-out;
+}
+
+.shake {
+  animation: shake 0.45s linear;
+}
+
+.leave-angry {
+  animation: leave 0.9s 0.3s ease-in both;
+}
+
+.leave-calm {
+  animation: leave 1.4s 0.1s ease-in-out both;
+}
+
+/* ---------- ゲーム画面 ---------- */
+
+.hud {
+  transition: opacity 0.5s;
+}
+
+.hud.finished {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.status {
+  position: absolute;
+  display: flex;
+}
+
+.gauges {
+  width: 576px;
+  padding: 25px 0 0 26px;
+}
+
+.gauge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 26px;
+  margin-bottom: 25px;
+}
+
+.gauge-label {
+  width: 150px;
+  font-size: 33px;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.gauge-alert .gauge-label {
+  padding-left: 0.3em;
+  letter-spacing: 0.3em;
+}
+
+.gauge-track {
+  width: 378px;
+  height: 26px;
+  padding: 2px;
+  overflow: hidden;
+  background: #0f0e24;
+  border-radius: 13px;
+  box-shadow: 0 0 0 1.7px var(--line);
+}
+
+.gauge-bar {
+  height: 100%;
+  border-radius: 11px;
+  background:
+    linear-gradient(#fff 0 0) 50% 2px / calc(100% - 10px) 4px no-repeat,
+    var(--pink);
+  background-blend-mode: soft-light, normal;
+  transition: width 0.6s ease-out;
+}
+
+.gauge-alert .gauge-bar {
+  background-image: linear-gradient(#fff 0 0), var(--blue);
+}
+
+/* ゲージの左端に重ねる。バーの色に埋もれないよう縁取る */
+.gauge-value {
+  position: absolute;
+  left: 162px;
+  font-size: 30px;
+  line-height: 1;
+  text-shadow:
+    0 0 4px var(--ink),
+    0 0 4px var(--ink),
+    0 0 8px var(--ink);
+}
+
+.gauge-change {
+  position: absolute;
+  right: 34px;
+  font-size: 34px;
+  line-height: 1;
+  text-shadow:
+    0 0 6px var(--ink),
+    0 0 6px var(--ink),
+    0 0 12px var(--ink);
+  animation: float-up 1.3s ease-out both;
+}
+
+.turns {
+  position: relative;
+  flex: 1;
+  padding-top: 12px;
+  text-align: center;
+}
+
+.turns::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+  width: 1.6px;
+  background: #c6aee5;
+}
+
+.turns-label,
+.turns-value {
+  display: block;
+  line-height: 1;
+}
+
+.turns-label {
+  font-size: 26px;
+}
+
+.turns-value {
+  margin-top: 6px;
+  font-size: 62px;
+}
+
+.ailments {
+  position: absolute;
+  display: flex;
+  gap: 8px;
+}
+
+.ailment {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  background: #1d1735e0;
+  border: 2px solid #ff8ed4;
+  border-radius: 14px;
+}
+
+.ailment.bad {
+  border-color: #8ea5ff;
+}
+
+.ailment .icon {
+  display: block;
+  width: 40px;
+  margin: 6px;
+}
+
+.ailment-turns {
+  position: absolute;
+  right: -5px;
+  bottom: -7px;
+  min-width: 26px;
+  padding: 0 5px;
+  font-size: 22px;
+  line-height: 26px;
+  color: var(--ink);
+  background: #ffc4e8;
+  border-radius: 13px;
+}
+
+.ailment.bad .ailment-turns {
+  background: #c9d5ff;
+}
+
+/* 倍率は残りターンより長いため、アイコンを隠さないよう小さくする */
+.ailment.boost .icon {
+  margin-top: 0;
+}
+
+.ailment.boost .ailment-turns {
+  padding: 0 4px;
+  font-size: 18px;
+  line-height: 20px;
+}
+
+.ailment-note,
+.insight {
+  font-size: 26px;
+  background: var(--panel-solid);
+}
+
+.ailment-note {
+  position: absolute;
+  top: 68px;
+  left: 0;
+  z-index: 1;
+  width: 420px;
+  padding: 16px 22px 20px;
+}
+
+.insight {
+  position: absolute;
+  padding: 14px 22px;
+  line-height: 1.35;
+  white-space: nowrap;
+  transform-origin: 100% 100%;
+}
+
+.note-title {
+  font-size: 32px;
+}
+
+.note-title small {
+  margin-right: 14px;
+  font-size: 22px;
+  color: var(--muted);
+}
+
+.ailment-note .note-title small {
+  margin: 0 0 0 14px;
+}
+
+.insight-inner {
+  font-size: 26px;
+  color: #ffc4e8;
+}
+
+.insight-inner::before {
+  content: '（';
+}
+
+.insight-inner::after {
+  content: '）';
+}
+
+.insight-effect {
+  font-size: 24px;
+}
+
+.bubble {
+  position: absolute;
+  min-width: 200px;
+  padding: 24px 28px;
+  color: var(--ink);
+  background: #fffdfffb;
+  border: 4.5px solid #221933;
+  border-radius: 27px;
+  transform-origin: 100% 0;
+}
+
+.bubble-text {
+  /* 枠の左右の余白が同じ（50px）になる幅。1行28文字 */
+  max-width: 915px;
+  line-height: 45px;
+  line-break: strict;
+  text-wrap: balance;
+  /* 台詞の\nで改行する */
+  white-space: pre-line;
+}
+
+.bubble-heart {
+  color: #e0193c;
+}
+
+.bubble-tail {
+  position: absolute;
+  overflow: visible;
+  margin: -4.5px;
+  fill: #fffdff;
+  stroke: #221933;
+  stroke-width: 4.5;
+  stroke-linejoin: round;
+}
+
+/* しっぽの付け根に残る枠線を塗りつぶす */
+.bubble-joint {
+  stroke: none;
+}
+
+.command {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 46px;
+  transition: filter 0.2s;
+}
+
+.command .icon {
+  width: 68px;
+}
+
+.command:active:not([aria-disabled='true']) {
+  background: linear-gradient(#695088d9, #463467d9 50%, #372459d9);
+  transform: translateY(3px);
+}
+
+.command[aria-disabled='true'] {
+  filter: brightness(0.75);
+}
+
+.command.advised {
+  background: linear-gradient(#a53f94e6, #7a2f7ee6 50%, #5c2670e6);
+  animation: advised 1.3s ease-in-out infinite alternate;
+}
+
+/* ---------- 演出 ---------- */
+
+.command-flash {
+  position: absolute;
+  top: 760px;
+  left: 340px;
+  width: 400px;
+  filter: drop-shadow(0 0 24px #5b2d96);
+  animation: flash 0.9s ease-out both;
+  pointer-events: none;
+}
+
+.command-flash.flash-hypnosis {
+  animation-name: flash-spin;
+  animation-duration: 1.2s;
+}
+
+/* 拡縮に使う transform とぶつからないよう、translate で揺らす */
+.quake {
+  animation: quake 0.5s linear;
+}
+
+.screen-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  animation: screen-flash 0.5s ease-out both;
+  pointer-events: none;
+}
+
+.toast {
+  position: absolute;
+  top: 1610px;
+  left: 0;
+  right: 0;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 12px 56px;
+  font-size: 42px;
+  background: #8b2b75e6;
+  border: 2px solid #ffb5e4;
+  border-radius: 45px;
+  animation: toast 1.1s ease-out both;
+  pointer-events: none;
+}
+
+.toast.bad {
+  background: #2f3a94e6;
+  border-color: #b5c3ff;
+}
+
+.pink-veil,
+.hearts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pink-veil {
+  background: #ffa9d273;
+  animation: fade-in 1.4s both;
+}
+
+.heart {
+  position: absolute;
+  top: 1940px;
+  animation:
+    rise linear infinite backwards,
+    drift ease-in-out infinite alternate;
+}
+
+.victory {
+  position: absolute;
+  inset: auto 0 150px;
+  text-align: center;
+}
+
+.victory h1,
+.victory .score {
+  text-shadow:
+    0 0 14px #b02a80,
+    0 0 40px #b02a80;
+}
+
+.victory h1 {
+  font-size: 150px;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-indent: 0.08em;
+  animation: victory 1.2s 0.4s ease-out both;
+}
+
+.victory .score {
+  margin: 8px 0 44px;
+  font-size: 38px;
+  animation: fade-in 0.5s 1.5s both;
+}
+
+/* 見えないうちは押せないようにする */
+.victory .menu-row {
+  animation: reveal 0.5s 1.8s both;
+}
+
+/* ---------- タイトル・説明・結果 ---------- */
+
+.title-shade {
+  position: absolute;
+  inset: 900px 0 0;
+  background: linear-gradient(transparent, #120c26d9 45%, #120c26f2);
+}
+
+.character-select {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.character-button {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+}
+
+.character-button[aria-pressed='true'] {
+  box-shadow: 0 0 22px 5px #c98bff;
+}
+
+/* 64pxの画像を原寸で表示する（layout.jsonのcharacterIconと同じ大きさ） */
+.character-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 15px;
+}
+
+/* 選択中の光は残すため、ボタンではなく絵だけを灰色にする */
+.uncleared .character-icon {
+  filter: grayscale(1) brightness(0.65);
+}
+
+.title-menu {
+  position: absolute;
+  inset: auto 60px 130px;
+  display: grid;
+  gap: 32px;
+  text-align: center;
+}
+
+.title-menu h1 {
+  font-size: 150px;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  text-shadow:
+    0 0 18px #a04be0,
+    0 0 60px #6b2bb0;
+}
+
+.title-lead {
+  margin-bottom: 20px;
+  font-size: 38px;
+}
+
+.title-menu .primary {
+  height: 136px;
+  font-size: 54px;
+}
+
+.title-menu .menu-row > * {
+  flex: 1;
+}
+
+.page-scene {
+  display: grid;
+  gap: 48px;
+  align-content: center;
+  justify-items: center;
+  padding: 60px;
+  background: #120c2680;
+}
+
+.page {
+  width: 100%;
+  padding: 56px 60px 64px;
+  font-size: 34px;
+  line-height: 1.6;
+  white-space: pre-line;
+  background: var(--panel-solid);
+}
+
+.page h1 {
+  margin-bottom: 28px;
+  font-size: 60px;
+  text-align: center;
+}
+
+.help-commands {
+  display: grid;
+  gap: 30px;
+  margin: 44px 0;
+}
+
+.help-commands li {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+}
+
+.help-commands .icon {
+  flex: none;
+  width: 88px;
+}
+
+.help-commands h2 {
+  font-size: 40px;
+  line-height: 1.4;
+}
+
+.help-tips {
+  display: grid;
+  gap: 18px;
+  padding-top: 40px;
+  color: var(--muted);
+  border-top: 2px solid #bda3df66;
+}
+
+.credits-list {
+  margin-bottom: 40px;
+}
+
+.credits-list dt {
+  color: var(--muted);
+}
+
+.credits-list dd + dt {
+  margin-top: 36px;
+}
+
+.result-scene {
+  display: grid;
+  gap: 48px;
+  align-content: center;
+  justify-items: center;
+  padding: 0 60px;
+  background: #120c2699;
+}
+
+.result-panel {
+  width: 100%;
+  padding: 56px 60px;
+  text-align: center;
+  background: var(--panel-solid);
+}
+
+.result-panel h1 {
+  font-size: 100px;
+  line-height: 1.3;
+}
+
+.result-panel p {
+  margin: 12px 0 40px;
+  font-size: 38px;
+}
+
+.score {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 12px 40px;
+  justify-content: center;
+  align-items: baseline;
+}
+
+.result-panel .score dt {
+  color: var(--muted);
+}
+
+.score dd {
+  font-size: 52px;
+  text-align: right;
+}
+
+/* ---------- 動き ---------- */
+
+.pop {
+  animation: pop 0.25s ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes reveal {
+  from {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes breath {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes sway {
+  25% {
+    transform: translateX(-26px) rotate(-1deg);
+  }
+  75% {
+    transform: translateX(26px) rotate(1deg);
+  }
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-9px);
+  }
+  40%,
+  80% {
+    transform: translateX(9px);
+  }
+}
+
+@keyframes quake {
+  10% {
+    translate: calc(var(--scale) * -32px) calc(var(--scale) * 14px);
+  }
+  25% {
+    translate: calc(var(--scale) * 28px) calc(var(--scale) * -12px);
+  }
+  40% {
+    translate: calc(var(--scale) * -20px) calc(var(--scale) * 9px);
+  }
+  60% {
+    translate: calc(var(--scale) * 13px) calc(var(--scale) * -6px);
+  }
+  80% {
+    translate: calc(var(--scale) * -6px) calc(var(--scale) * 3px);
+  }
+}
+
+@keyframes screen-flash {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateX(900px);
+  }
+}
+
+@keyframes float-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  20%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes flash {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes flash-spin {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  35% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9) rotate(-420deg);
+  }
+}
+
+@keyframes toast {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  15%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes advised {
+  from {
+    box-shadow: 0 0 12px 2px #ff7fd4;
+  }
+  to {
+    box-shadow: 0 0 44px 12px #ff7fd4;
+  }
+}
+
+@keyframes rise {
+  to {
+    transform: translateY(-2150px);
+  }
+}
+
+@keyframes drift {
+  from {
+    margin-left: -40px;
+  }
+  to {
+    margin-left: 40px;
+  }
+}
+
+@keyframes victory {
+  from {
+    opacity: 0;
+    transform: scale(1.4);
+    filter: blur(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chara-breath,
+  .sway,
+  .shake,
+  .quake {
+    animation: none;
+  }
+  .command-flash.flash-hypnosis {
+    animation-name: flash;
+  }
+}

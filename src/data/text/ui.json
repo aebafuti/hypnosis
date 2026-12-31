@@ -1,0 +1,80 @@
+{
+  "title": {
+    "name": "THE 辻催眠",
+    "lead": "",
+    "start": "はじめる",
+    "help": "遊び方",
+    "credits": "クレジット",
+    "character": "キャラクター{id}",
+    "uncleared": "キャラクター{id}（未クリア）"
+  },
+  "common": { "back": "タイトルへ", "soundOn": "音声をOFFにする", "soundOff": "音声をONにする" },
+  "status": { "depth": "催眠深度", "alert": "警戒心", "turns": "残り" },
+  "commands": { "hypnosis": "催眠", "chat": "雑談", "silence": "沈黙", "observe": "観察" },
+  "behaviors": {
+    "normal": { "name": "平常", "effect": "特別な効果はない" },
+    "calm": { "name": "余裕", "effect": "催眠しても警戒されにくい" },
+    "provoke": { "name": "挑発", "effect": "催眠が深く効く" },
+    "question": { "name": "質問", "effect": "雑談で答えると深まる。ほかは強く警戒される" },
+    "doubt": { "name": "疑念", "effect": "催眠は倍警戒される。雑談で誤解を解くと深まる" },
+    "stare": { "name": "凝視", "effect": "雑談で《集中》する。観察すると強く警戒される" },
+    "think": { "name": "考え事", "effect": "沈黙すると《混乱》する" },
+    "avert": { "name": "目を逸らす", "effect": "催眠は半分しか効かない。観察しても警戒されにくい" },
+    "bluff": { "name": "強がり", "effect": "観察すると、次の効果が2倍になる" },
+    "sleepy": { "name": "眠気", "effect": "催眠か沈黙で《傾眠》になる。雑談は逆効果" },
+    "resist": { "name": "抵抗", "effect": "催眠すると《警戒》される。沈黙で落ち着く" },
+    "careless": { "name": "油断", "effect": "何をしても警戒されない" },
+    "reject": { "name": "拒絶", "effect": "催眠がまったく効かない。雑談なら落ち着く" },
+    "mute": { "name": "黙り込む", "effect": "観察すると、次の効果が2倍。雑談は逆効果" },
+    "blank": { "name": "放心", "effect": "催眠しても警戒されにくい。沈黙でも深まる" },
+    "last": { "name": "最後の抵抗", "effect": "催眠は効きにくく、警戒される。観察で落ち着く" },
+    "noreact": { "name": "無反応", "effect": "催眠が効きやすい。雑談は届かない" },
+    "threat": { "name": "威嚇", "effect": "沈黙で《慢心》する。観察すると《反発》する" },
+    "punch": { "name": "殴る", "effect": "観察で避けると次が2倍。ほかは殴られて浅くなる" },
+    "waver": { "name": "動揺", "effect": "催眠しても警戒されにくい" },
+    "boast": { "name": "自慢", "effect": "雑談で《慢心》する。催眠や沈黙だと《反発》する" },
+    "approach": { "name": "接近", "effect": "催眠が深く効くが、強く警戒される。雑談で落ち着く" }
+  },
+  "ailments": {
+    "drowsy": { "name": "傾眠", "effect": "ターン終了時に催眠が深まる。雑談で解除" },
+    "confuse": { "name": "混乱", "effect": "催眠しても警戒されにくい" },
+    "focus": { "name": "集中", "effect": "催眠が深く効く" },
+    "haze": { "name": "意識混濁", "effect": "沈黙すると催眠が深まる。雑談で解除" },
+    "conceit": { "name": "慢心", "effect": "ターン終了時に警戒心が下がる。催眠が深く効き、警戒されにくい。催眠で解除" },
+    "daze": { "name": "困惑", "effect": "催眠が効きやすい" },
+    "guard": { "name": "警戒", "effect": "警戒心が上がるとき、2倍になる" },
+    "awake": { "name": "覚醒", "effect": "ターン終了時に催眠が浅くなる" },
+    "paranoia": { "name": "疑心暗鬼", "effect": "雑談で警戒心が下がりにくい" },
+    "rebel": { "name": "反発", "effect": "ターン終了時に警戒心が上がる。沈黙すると《慢心》に変わることがある" }
+  },
+  "boosts": {
+    "1.5": { "name": "観察の強化", "badge": "×1.5", "effect": "次のコマンドの有利な効果が1.5倍になる" },
+    "2": { "name": "観察の強化・大", "badge": "×2.0", "effect": "隙を見抜いた。次のコマンドの有利な効果が2.0倍になる" }
+  },
+  "game": { "insight": "観察", "gained": "《{name}》になった", "hit": "殴られた！", "evaded": "パンチを避けた！", "ailmentTurns": "残り{turns}ターン", "ailmentDepth": "深度{depth}以上の間", "complete": "催眠完了" },
+  "result": {
+    "alert": { "title": "失敗", "message": "怪しまれて、立ち去られてしまった" },
+    "timeout": { "title": "時間切れ", "message": "時間が気になって、立ち去ってしまった" },
+    "turns": "残りターン",
+    "retry": "もう一度"
+  },
+  "help": {
+    "title": "遊び方",
+    "goal": "催眠深度を100にすれば成功。警戒心が100になるか、残りターンが0になると失敗です。",
+    "commands": {
+      "hypnosis": "催眠を深める。警戒心も大きく上がる。",
+      "chat": "警戒心を下げる。催眠は少し浅くなるが、疑問に答えたときは深まる。",
+      "silence": "静かに様子を見る。相手の状態によっては大きな効果がある。",
+      "observe": "次の行動と内心を読む。有効なコマンドが光り、次のコマンドの効果が上がる。"
+    },
+    "tips": [
+      "相手の台詞には、心の状態が表れています。\n状態に合ったコマンドを選びましょう。",
+      "同じコマンドを続けると効果が下がり、警戒されやすくなります。",
+      "左上の状態異常のアイコンをタップすると効果が表示されます。"
+    ]
+  },
+  "credits": {
+    "title": "クレジット",
+    "items": [{ "label": "◇BGM", "value": "ayato sound create" },{ "label": "◇SE", "value": "RPGツクール2000ハンドブック\nくらげ工匠\n月に憑かれたピエロ" },{ "label": "◇声", "value": "irodori-TTS" }]
+  }
+}

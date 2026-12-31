@@ -1,0 +1,17 @@
+{
+  "canvas": { "width": 1080, "height": 1920 },
+  "character": { "x": 25, "y": -42, "width": 1300, "height": 2100 },
+  "status": { "x": 24, "y": 24, "width": 678, "height": 128 },
+  "sound": { "x": 992, "y": 16, "width": 72, "height": 72 },
+  "characterSelect": { "x": 16, "y": 16, "width": 72, "height": 864 },
+  "characterIcon": 64,
+  "ailments": { "x": 24, "y": 172, "width": 440, "height": 56 },
+  "insight": { "x": 372, "y": 1644, "width": 660, "height": 104 },
+  "bubble": { "right": 1030, "y": 716, "tail": { "x": -90, "y": -46 } },
+  "commands": [
+    { "id": "hypnosis", "x": 48, "y": 1772, "width": 228, "height": 106 },
+    { "id": "chat", "x": 300, "y": 1772, "width": 228, "height": 106 },
+    { "id": "silence", "x": 552, "y": 1772, "width": 228, "height": 106 },
+    { "id": "observe", "x": 804, "y": 1772, "width": 228, "height": 106 }
+  ]
+}
