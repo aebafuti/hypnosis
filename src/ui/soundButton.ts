@@ -6,7 +6,7 @@ import { el, icon, place } from './dom'
 
 export function createSoundButton(): HTMLButtonElement {
   const picture = icon('sound_on')
-  const button = el('button', { class: 'panel sound-button', children: [picture], attrs: { type: 'button' } })
+  const button = el('button', { class: 'panel corner-button', children: [picture], attrs: { type: 'button' } })
   place(button, layout.sound)
 
   const update = () => {

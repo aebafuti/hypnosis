@@ -3,6 +3,7 @@
   "character": { "x": 25, "y": -42, "width": 1300, "height": 2100 },
   "status": { "x": 24, "y": 24, "width": 678, "height": 128 },
   "sound": { "x": 992, "y": 16, "width": 72, "height": 72 },
+  "help": { "x": 992, "y": 104, "width": 72, "height": 72 },
   "characterSelect": { "x": 16, "y": 16, "width": 72, "height": 864 },
   "characterIcon": 64,
   "ailments": { "x": 24, "y": 172, "width": 440, "height": 56 },

@@ -79,6 +79,11 @@ const icons = {
 
   sound_on: { color: 'violet', size: 144, body: SPEAKER + '<path d="M41 24Q47 32 41 40M48 16Q60 32 48 48"/>' },
   sound_off: { color: 'violet', size: 144, body: SPEAKER + '<path d="M42 24L57 40M57 24L42 40"/>' },
+  help: {
+    color: 'violet',
+    size: 144,
+    body: '<path stroke-width="5" d="M19 21Q19 7 32 7T45 20Q45 28 38 32T32 43"/><circle cx="32" cy="55" r="3.6" fill="url(#line)" stroke="none"/>',
+  },
 
   heart: {
     color: 'pink',

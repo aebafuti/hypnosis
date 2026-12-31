@@ -109,7 +109,7 @@ button:focus-visible {
 }
 
 .menu-button.primary,
-.sound-button.primary,
+.corner-button.primary,
 .menu-button:active {
   background: linear-gradient(#8a5fb0f0, #5b3f88f0 50%, #472d73f0);
 }
@@ -124,13 +124,13 @@ button:focus-visible {
   justify-content: center;
 }
 
-.sound-button {
+.corner-button {
   position: absolute;
   display: grid;
   place-items: center;
 }
 
-.sound-button .icon {
+.corner-button .icon {
   width: 46px;
 }
 
@@ -658,13 +658,24 @@ button:focus-visible {
   flex: 1;
 }
 
-.page-scene {
+/* 今の画面に重ねるウインドウ。後から出る演出や状態異常の説明よりも手前に置く */
+.window-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  animation: fade-in 0.2s;
+}
+
+.page-scene,
+.window-overlay {
   display: grid;
   gap: 48px;
   align-content: center;
   justify-items: center;
   padding: 60px;
   background: #120c2680;
+  /* iOSでは、これがないとウインドウの外を押してもclickが起きない */
+  cursor: pointer;
 }
 
 .page {
@@ -674,6 +685,7 @@ button:focus-visible {
   line-height: 1.6;
   white-space: pre-line;
   background: var(--panel-solid);
+  cursor: default;
 }
 
 .page h1 {

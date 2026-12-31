@@ -12,6 +12,7 @@ import { Character } from '../ui/character'
 import { CommandBar } from '../ui/commandBar'
 import { el } from '../ui/dom'
 import { flashCommand, flashScreen, heartShower, shakeScreen, toast } from '../ui/effects'
+import { createHelpButton, openHelp } from '../ui/help'
 import { InsightPanel } from '../ui/insight'
 import { scoreList, type Score } from '../ui/score'
 import { createSoundButton } from '../ui/soundButton'
@@ -36,12 +37,28 @@ export function gameScene(go: Navigation, characterId: CharacterId): Scene {
   const commands = new CommandBar((command) => void play(command))
   const hud = el('div', {
     class: 'hud',
-    children: [status.element, insight.element, ailments.element, bubble.element, commands.element, createSoundButton()],
+    children: [
+      status.element,
+      insight.element,
+      ailments.element,
+      bubble.element,
+      commands.element,
+      createSoundButton(),
+      createHelpButton(showHelp),
+    ],
   })
   const element = el('main', { class: 'scene game-scene', children: [character.element, hud] })
   element.addEventListener('pointerdown', () => timeline.skip())
 
   const speak = (line: Line, options?: { echo: boolean }) => sound.playVoice(characterFiles.voice(characterId, line.id), options)
+
+  /** 対局を続けたまま、遊び方を重ねて表示する。決着がついた後は、演出の邪魔になるため開かない */
+  function showHelp(): void {
+    if (state.outcome) return
+    // キーボードで開いたときも、裏で演出が進まないように早送りする
+    timeline.skip()
+    openHelp(element)
+  }
 
   function startTurn(): void {
     const line = pickLine(state.behavior)

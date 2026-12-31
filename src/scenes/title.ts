@@ -6,6 +6,7 @@ import { menuButton } from '../ui/button'
 import { Character } from '../ui/character'
 import { createCharacterSelect } from '../ui/characterSelect'
 import { el } from '../ui/dom'
+import { createHelpButton } from '../ui/help'
 import { createSoundButton } from '../ui/soundButton'
 import type { Navigation, Scene } from './scene'
 
@@ -39,6 +40,7 @@ export function titleScene(go: Navigation, characterId: CharacterId): Scene {
       }),
       ...(canSelectCharacter() ? [createCharacterSelect(characterId, select)] : []),
       createSoundButton(),
+      createHelpButton(go.help),
     ],
   })
   return { element }

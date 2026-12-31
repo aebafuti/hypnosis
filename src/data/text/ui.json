@@ -8,7 +8,7 @@
     "character": "キャラクター{id}",
     "uncleared": "キャラクター{id}（未クリア）"
   },
-  "common": { "back": "タイトルへ", "soundOn": "音声をOFFにする", "soundOff": "音声をONにする" },
+  "common": { "back": "タイトルへ", "close": "閉じる", "soundOn": "音声をOFFにする", "soundOff": "音声をONにする" },
   "status": { "depth": "催眠深度", "alert": "警戒心", "turns": "残り" },
   "commands": { "hypnosis": "催眠", "chat": "雑談", "silence": "沈黙", "observe": "観察" },
   "behaviors": {
