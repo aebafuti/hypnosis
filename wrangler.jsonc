@@ -1,0 +1,8 @@
+// Cloudflare Workers の公開設定。ビルド済みの dist をそのまま配信する
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "hypnosis",
+  "compatibility_date": "2026-12-31",
+  "workers_dev": true,
+  "assets": { "directory": "./dist" }
+}

@@ -1,3 +1,4 @@
+import './core/transfer'
 import '@fontsource/noto-serif-jp/700.css'
 import './styles/main.css'
 import { assetUrl, loadIcons } from './core/assets'
