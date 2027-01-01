@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="canonical" href="https://hypnosis.yatumesan.workers.dev/" />
+    <title>THE 辻催眠（移転しました）</title>
+    <script>
+      // 保存先はURLごとに分かれているため、クリア記録と音声の設定を # の後ろに付けて渡す。
+      // 受け取る側は src/core/transfer.ts
+      const save = new URLSearchParams()
+      try {
+        for (const [key, value] of Object.entries(localStorage)) {
+          if (key.startsWith('hypnosis.')) save.set(key, value)
+        }
+      } catch {
+        // 保存領域を使えない設定でも、転送だけはする
+      }
+      const hash = save.toString()
+      location.replace('https://hypnosis.yatumesan.workers.dev/' + (hash && '#' + hash))
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=https://hypnosis.yatumesan.workers.dev/" /></noscript>
+  </head>
+  <body>
+    <p>「THE 辻催眠」は移転しました。自動で切り替わらない場合は、次のリンクを開いてください。</p>
+    <p><a href="https://hypnosis.yatumesan.workers.dev/">https://hypnosis.yatumesan.workers.dev/</a></p>
+  </body>
+</html>
