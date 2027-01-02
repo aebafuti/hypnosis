@@ -161,8 +161,8 @@ describe('状態異常', () => {
   })
 
   it('疑心暗鬼は直近4ターンで3回目の雑談で発生', () => {
-    expect(takeTurn(game({ turnsLeft: 10, chatTurns: [13, 12] }), 'chat', middle).gained).toContain('paranoia')
-    expect(takeTurn(game({ turnsLeft: 10, chatTurns: [14, 12] }), 'chat', middle).gained).not.toContain('paranoia')
+    expect(takeTurn(game({ turn: 5, chatTurns: [2, 3] }), 'chat', middle).gained).toContain('paranoia')
+    expect(takeTurn(game({ turn: 5, chatTurns: [1, 3] }), 'chat', middle).gained).not.toContain('paranoia')
   })
 
   it('混乱・警戒・疑心暗鬼の倍率', () => {
@@ -203,7 +203,7 @@ describe('行動の抽選', () => {
   })
   it('厄介な行動は2回続かない', () => {
     const hard = BEHAVIORS.filter((id) => balance.behaviors[id].hard)
-    expect(hard).toEqual(['question', 'doubt', 'avert', 'resist', 'reject', 'threat', 'punch', 'approach'])
+    expect(hard).toEqual(['question', 'doubt', 'avert', 'resist', 'reject', 'threat', 'punch', 'approach', 'leave'])
     for (const behavior of hard) {
       for (const depth of [0, 20, 40, 60]) {
         const next = [...drawn({ behavior, depth, alert: 60, hypnotized: true })]
@@ -398,6 +398,8 @@ describe('不良（キャラクター2）', () => {
     }
     // 深度が伸びやすい設定にして、終盤の状態異常まで見る
     const deep = (base: typeof delinquent) => ({ ...base, commands: applyDifficulty({ commands: { hypnosis: { depth: 25 } } }).commands })
+    const dreamy = balanceOf('3')
+    expect(played(deep(dreamy), 1)).toEqual(AILMENTS.filter((id) => !dreamy.absent.includes(id)))
     expect(played(deep(delinquent), 1)).toEqual(AILMENTS.filter((id) => !delinquent.absent.includes(id)))
     expect(played(deep(balance), 1)).toEqual(AILMENTS.filter((id) => !balance.absent.includes(id)))
   })
@@ -421,5 +423,79 @@ describe('不良（キャラクター2）', () => {
     // 《反発》で上がる分まで見込んで、先に落ち着かせる
     expect(adviceFor(rough({ behavior: 'normal', alert: 30 }))).toBe('hypnosis')
     expect(adviceFor(rough({ behavior: 'normal', alert: 30, ailments: { rebel: 2 } }))).toBe('chat')
+  })
+})
+
+describe('ぼんやり（キャラクター3）', () => {
+  const dreamy = (patch: Partial<GameState> = {}): GameState => ({ ...createGame(balanceOf('3')), hypnotized: true, ...patch })
+  const turns = (behavior: Behavior, command: Command, turnsLeft = 10) => {
+    const { state, turnsChange } = takeTurn(dreamy({ behavior, turnsLeft }), command, middle)
+    return [state.turnsLeft, turnsChange]
+  }
+
+  it('空想は観察で残りターンが増える', () => {
+    expect(turns('daydream', 'observe')).toEqual([11, 2])
+    expect(turns('daydream', 'silence')).toEqual([9, 0])
+    expect(turns('normal', 'observe')).toEqual([9, 0])
+  })
+
+  it('最後のターンでも、空想を観察すれば時間切れにならない', () => {
+    const { state } = takeTurn(dreamy({ behavior: 'daydream', turnsLeft: 1 }), 'observe', middle)
+    expect(state).toMatchObject({ turnsLeft: 2, outcome: null })
+  })
+
+  it('帰ろうとするのを雑談で引き止めないと、残りターンが減る', () => {
+    expect(turns('leave', 'chat')).toEqual([9, 0])
+    for (const command of ['hypnosis', 'silence', 'observe'] as const) expect(turns('leave', command)).toEqual([7, -2])
+    // 0より下には減らず、時間切れになる
+    expect(turns('leave', 'silence', 2)).toEqual([0, -1])
+    expect(takeTurn(dreamy({ behavior: 'leave', turnsLeft: 2 }), 'silence', middle).state.outcome).toBe('timeout')
+  })
+
+  it('空想や眠気を雑談で邪魔するか、雑談を2回続けると不機嫌になる', () => {
+    for (const behavior of ['daydream', 'sleepy'] as const) {
+      expect(takeTurn(dreamy({ behavior }), 'chat', middle).gained).toEqual(['sulky'])
+    }
+    const first = takeTurn(dreamy({ alert: 50 }), 'chat', middle)
+    expect(first.gained).toEqual([])
+    const chatted = { ...first.state, behavior: 'normal' as const }
+    expect(takeTurn(chatted, 'chat', middle).gained).toEqual(['sulky'])
+    // 間に別のコマンドを挟めば、残りターンが増えていても続けたことにならない
+    const observed = takeTurn({ ...chatted, behavior: 'daydream' }, 'observe', middle).state
+    expect(takeTurn({ ...observed, behavior: 'normal' }, 'chat', middle).gained).toEqual([])
+  })
+
+  it('不機嫌の間は雑談で警戒心が上がり、沈黙で解除される', () => {
+    const sulky = dreamy({ alert: 50, ailments: { sulky: 3 } })
+    expect(baseChange(sulky, 'chat').alert).toBe(12)
+    expect(takeTurn(sulky, 'observe', middle).state.ailments.sulky).toBe(2)
+    expect(takeTurn(sulky, 'silence', middle).state).toMatchObject({ alert: 45, ailments: {} })
+  })
+
+  it('興味は沈黙で夢中になり、次の催眠が2倍効いて解除される', () => {
+    const { state, gained } = takeTurn(dreamy({ behavior: 'curious' }), 'silence', middle)
+    expect(gained).toEqual(['engross'])
+    const next = takeTurn({ ...state, behavior: 'normal' }, 'hypnosis', middle)
+    expect(next.depthChange).toBe(16)
+    expect(next.state.ailments.engross).toBeUndefined()
+  })
+
+  it('もたれるは沈黙で催眠が深まる', () => {
+    expect(baseChange(dreamy({ behavior: 'lean' }), 'silence')).toEqual({ depth: 6, alert: -5 })
+    expect(baseChange(dreamy({ behavior: 'lean' }), 'hypnosis').alert).toBe(7)
+  })
+
+  it('有効なコマンド', () => {
+    expect(adviceFor(dreamy({ behavior: 'daydream', ailments: { engross: 2 } }))).toBe('observe')
+    expect(adviceFor(dreamy({ behavior: 'leave' }))).toBe('chat')
+    expect(adviceFor(dreamy({ behavior: 'leave', alert: 50, ailments: { sulky: 2 } }))).toBe('chat')
+    // 不機嫌なときに引き止めると負けるなら、残りターンをあきらめる
+    expect(adviceFor(dreamy({ behavior: 'leave', alert: 90, ailments: { sulky: 2 } }))).toBe('silence')
+    expect(adviceFor(dreamy({ behavior: 'curious' }))).toBe('silence')
+    expect(adviceFor(dreamy({ behavior: 'curious', ailments: { engross: 2 } }))).toBe('hypnosis')
+    expect(adviceFor(dreamy({ behavior: 'lean', depth: 60 }))).toBe('silence')
+    expect(adviceFor(dreamy({ behavior: 'doubt', alert: 30 }))).toBe('chat')
+    expect(adviceFor(dreamy({ behavior: 'doubt', alert: 30, ailments: { sulky: 2 } }))).toBe('silence')
+    expect(adviceFor(dreamy({ behavior: 'normal', alert: 65, ailments: { sulky: 2 } }))).toBe('silence')
   })
 })

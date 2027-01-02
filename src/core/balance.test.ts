@@ -18,13 +18,16 @@ import { adviceFor, createGame, takeTurn, type GameState } from './rules'
 /** 行動と対処法を覚えたプレイヤーの打ち方（docs/仕様/難易度.md） */
 function skilled(state: GameState): Command {
   const { balance, behavior, alert, turnsLeft, lastCommand, repeat } = state
-  if (turnsLeft === 1) return 'hypnosis'
+  // 残り1ターンでも、観察で延ばせるなら延ばす
+  if (turnsLeft === 1 && !balance.behaviors[behavior].turnGain?.observe) return 'hypnosis'
   if (balance.behaviors[behavior].observeBoost && lastCommand !== 'observe') return 'observe'
   let command = adviceFor(state)
+  // 《不機嫌》の間は雑談が逆効果になる
+  const calm = state.ailments.sulky ? 'silence' : 'chat'
   const nearWin = state.depth + balance.commands.hypnosis.depth * (1 - balance.variance) >= balance.max
   if (command === 'hypnosis' && nearWin) return command
-  if (command === 'hypnosis' && alert >= 60 && behavior !== 'careless' && turnsLeft > 2) command = 'chat'
-  if (command === 'hypnosis' && lastCommand === 'hypnosis' && repeat >= 1) command = alert >= 40 ? 'chat' : 'observe'
+  if (command === 'hypnosis' && alert >= 60 && behavior !== 'careless' && turnsLeft > 2) command = calm
+  if (command === 'hypnosis' && lastCommand === 'hypnosis' && repeat >= 1) command = alert >= 40 ? calm : 'observe'
   return command
 }
 
@@ -57,6 +60,7 @@ const STANDARD: Target = { skilled: [0.9, 0.97], half: [0.24, 0.35] }
 /** 難易度を変えたキャラクターの目標。書かれていなければ STANDARD */
 const TARGETS: Partial<Record<CharacterId, Target>> = {
   '2': { skilled: [0.84, 0.92], half: [0.28, 0.4] },
+  '3': { skilled: [0.9, 0.97], half: [0.14, 0.25] },
 }
 
 it.each(CHARACTERS)('キャラクター%sの難易度が目標から外れていない', (id) => {
@@ -96,11 +100,12 @@ describe('キャラクターごとの難易度', () => {
   })
 
   it('対局に出る行動は、キャラクターごとに違う', () => {
-    const own: Behavior[] = ['threat', 'punch', 'waver', 'boast', 'approach']
-    const dropped: Behavior[] = ['think', 'avert', 'bluff', 'sleepy', 'resist']
-    const [first, second] = [behaviorsOf(balanceOf('1')), behaviorsOf(balanceOf('2'))]
-    expect(first).toEqual(BEHAVIORS.filter((id) => !own.includes(id)))
-    expect(second).toEqual(BEHAVIORS.filter((id) => !dropped.includes(id)))
+    const rough: Behavior[] = ['threat', 'punch', 'waver', 'boast', 'approach']
+    const dreamy: Behavior[] = ['daydream', 'curious', 'leave', 'lean']
+    const missing = (id: CharacterId) => BEHAVIORS.filter((behavior) => !behaviorsOf(balanceOf(id)).includes(behavior))
+    expect(missing('1')).toEqual([...rough, ...dreamy])
+    expect(missing('2')).toEqual(['think', 'avert', 'bluff', 'sleepy', 'resist', ...dreamy])
+    expect(missing('3')).toEqual(['provoke', 'stare', 'think', 'avert', 'bluff', 'resist', ...rough])
   })
 
   it('balance.json のキャラクターごとの項目名に間違いがない', () => {

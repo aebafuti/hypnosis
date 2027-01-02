@@ -38,6 +38,8 @@ export interface BehaviorRule extends Partial<Record<ReactionKey, string>> {
   noAlertRise?: boolean
   /** 観察以外のコマンドを使うと下がる深度 */
   hitDepth?: number
+  /** 1ターンの消費とは別に増減する残りターン */
+  turnGain?: Partial<Record<Command, number>>
   gains?: Partial<Record<Command, Ailment>>
 }
 
@@ -58,6 +60,8 @@ export interface AilmentRule {
   hypnosisDepth?: number
   hypnosisAlert?: number
   chatAlert?: number
+  /** 雑談の警戒心減少をなくし、代わりに上げる量 */
+  chatRise?: number
   silenceDepth?: number
   alertRise?: number
 }
@@ -72,7 +76,8 @@ export interface Balance {
   repeat: { rate: number[]; alert: number[] }
   awakeAlert: number
   hazeChance: number
-  paranoia: { chats: number; within: number }
+  /** 直近 within ターンで chats 回雑談すると、ailment が発生する */
+  paranoia: { chats: number; within: number; ailment: Ailment }
   /** 観察されて《反発》する条件。行動の効果で発生する分は含まない */
   observeRebel: { minAlert: number; chance: number }
   adviceMinAlert: number

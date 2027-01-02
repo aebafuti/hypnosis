@@ -3,7 +3,14 @@ import type { Behavior } from '../core/balance'
 import { characterFiles, faceSets, layoutOf, type CharacterId } from '../core/character'
 import { el, image, place, replay } from './dom'
 
-const POSES: Partial<Record<Behavior, string>> = { stare: 'near', approach: 'close', sleepy: 'lean', blank: 'lean' }
+const POSES: Partial<Record<Behavior, string>> = {
+  stare: 'near',
+  curious: 'near',
+  approach: 'close',
+  lean: 'close',
+  sleepy: 'lean',
+  blank: 'lean',
+}
 
 /** 立ち絵。表情は同じ大きさの画像を上に重ねる */
 export class Character {

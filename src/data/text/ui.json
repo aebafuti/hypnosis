@@ -33,7 +33,11 @@
     "punch": { "name": "殴る", "effect": "観察で避ける。殴られると深度が下がる" },
     "waver": { "name": "動揺", "effect": "催眠しても警戒されにくい" },
     "boast": { "name": "自慢", "effect": "雑談で《慢心》する。催眠や沈黙だと《反発》する" },
-    "approach": { "name": "接近", "effect": "催眠が深く効くが、強く警戒される。雑談で落ち着く" }
+    "approach": { "name": "接近", "effect": "催眠が深く効くが、強く警戒される。雑談で落ち着く" },
+    "daydream": { "name": "空想", "effect": "観察で残りターンが増える。雑談で《不機嫌》になる" },
+    "curious": { "name": "興味", "effect": "沈黙すると《夢中》になる。雑談は届かない" },
+    "leave": { "name": "帰ろうとする", "effect": "雑談で引き止める。ほかは残りターンが減る" },
+    "lean": { "name": "もたれる", "effect": "沈黙で催眠が深まる。催眠しても警戒されにくい" }
   },
   "ailments": {
     "drowsy": { "name": "傾眠", "effect": "ターン終了時に催眠が深まる。雑談で解除" },
@@ -45,13 +49,15 @@
     "guard": { "name": "警戒", "effect": "警戒心が上がるとき、2倍になる" },
     "awake": { "name": "覚醒", "effect": "ターン終了時に催眠が浅くなる" },
     "paranoia": { "name": "疑心暗鬼", "effect": "雑談で警戒心が下がりにくい" },
-    "rebel": { "name": "反発", "effect": "ターン終了時に警戒心が上がる。沈黙すると《慢心》に変わることがある" }
+    "rebel": { "name": "反発", "effect": "ターン終了時に警戒心が上がる。沈黙すると《慢心》に変わることがある" },
+    "sulky": { "name": "不機嫌", "effect": "雑談すると警戒心が上がる。沈黙で解除" },
+    "engross": { "name": "夢中", "effect": "次の催眠がとても深く効く。催眠で解除" }
   },
   "boosts": {
     "1.5": { "name": "観察の強化", "badge": "×1.5", "effect": "次のコマンドの有利な効果が1.5倍になる" },
     "2": { "name": "観察の強化・大", "badge": "×2.0", "effect": "隙を見抜いた。次のコマンドの有利な効果が2.0倍になる" }
   },
-  "game": { "insight": "観察", "gained": "《{name}》になった", "hit": "殴られた！", "evaded": "パンチを避けた！", "ailmentTurns": "残り{turns}ターン", "ailmentDepth": "深度{depth}以上の間", "complete": "催眠完了" },
+  "game": { "insight": "観察", "gained": "《{name}》になった", "turnsUp": "残り＋{turns}ターン", "turnsDown": "残り−{turns}ターン", "hit": "殴られた！", "evaded": "パンチを避けた！", "ailmentTurns": "残り{turns}ターン", "ailmentDepth": "深度{depth}以上の間", "complete": "催眠完了" },
   "result": {
     "alert": { "title": "失敗", "message": "怪しまれて、立ち去られてしまった" },
     "timeout": { "title": "時間切れ", "message": "時間が気になって、立ち去ってしまった" },

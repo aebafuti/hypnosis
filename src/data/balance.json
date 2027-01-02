@@ -14,10 +14,10 @@
     "repeat": { "rate": [1, 0.7, 0.5], "alert": [0, 5, 10] },
     "awakeAlert": 70,
     "hazeChance": 0.3,
-    "paranoia": { "chats": 3, "within": 4 },
+    "paranoia": { "chats": 3, "within": 4, "ailment": "paranoia" },
     "observeRebel": { "minAlert": 40, "chance": 0.3 },
     "adviceMinAlert": 20,
-    "absent": ["rebel", "conceit", "daze"],
+    "absent": ["rebel", "conceit", "daze", "sulky", "engross"],
     "ailments": {
       "drowsy": { "turns": 3, "good": true, "endDepth": 5, "clearedBy": { "chat": 1 } },
       "confuse": { "turns": 2, "good": true, "hypnosisAlert": 0.5 },
@@ -28,7 +28,9 @@
       "guard": { "turns": 2, "good": false, "alertRise": 2 },
       "awake": { "turns": 2, "good": false, "endDepth": -10 },
       "paranoia": { "turns": 3, "good": false, "chatAlert": 0.5 },
-      "rebel": { "turns": 3, "good": false, "endAlert": 8, "replaces": "conceit", "clearedBy": { "silence": 0.5 }, "clearedInto": "conceit" }
+      "rebel": { "turns": 3, "good": false, "endAlert": 8, "replaces": "conceit", "clearedBy": { "silence": 0.5 }, "clearedInto": "conceit" },
+      "sulky": { "turns": 3, "good": false, "chatRise": 12, "clearedBy": { "silence": 1 } },
+      "engross": { "turns": 3, "good": true, "hypnosisDepth": 2, "clearedBy": { "hypnosis": 1 } }
     },
     "behaviors": {
       "normal": { "advice": "hypnosis", "reHypnosis": "re001", "reChat": "re002", "reSilence": "re003", "reObserve": "re004" },
@@ -52,7 +54,11 @@
       "punch": { "advice": "observe", "hard": true, "hitDepth": 20, "observeBoost": 2, "gains": { "observe": "rebel", "silence": "conceit" }, "reHypnosis": "re011", "reChat": "re011", "reSilence": "re019", "reObserve": "re022" },
       "waver": { "advice": "hypnosis", "hypnosisAlert": 0.5, "reHypnosis": "re005", "reChat": "re013", "reSilence": "re003", "reObserve": "re021" },
       "boast": { "advice": "chat", "chatDepth": 0, "chatAlert": 0, "gains": { "hypnosis": "rebel", "chat": "conceit", "silence": "rebel" }, "reHypnosis": "re012", "reChat": "re015", "reSilence": "re012", "reObserve": "re004" },
-      "approach": { "advice": "chat", "hard": true, "hypnosisDepth": 1.5, "hypnosisAlert": 2, "chatDepth": 0, "chatAlert": 1.25, "reHypnosis": "re005", "reChat": "re014", "reSilence": "re003", "reObserve": "re004" }
+      "approach": { "advice": "chat", "hard": true, "hypnosisDepth": 1.5, "hypnosisAlert": 2, "chatDepth": 0, "chatAlert": 1.25, "reHypnosis": "re005", "reChat": "re014", "reSilence": "re003", "reObserve": "re004" },
+      "daydream": { "advice": "observe", "hypnosisDepth": 0.5, "turnGain": { "observe": 2 }, "gains": { "chat": "sulky" }, "reHypnosis": "re006", "reChat": "re023", "reSilence": "re003", "reObserve": "re024" },
+      "curious": { "advice": "silence", "chatAlert": 0, "gains": { "silence": "engross" }, "reHypnosis": "re001", "reChat": "re002", "reSilence": "re025", "reObserve": "re004" },
+      "leave": { "advice": "chat", "hard": true, "chatDepth": 0, "turnGain": { "hypnosis": -2, "silence": -2, "observe": -2 }, "reHypnosis": "re026", "reChat": "re027", "reSilence": "re026", "reObserve": "re026" },
+      "lean": { "advice": "silence", "hypnosisAlert": 0.5, "silenceDepth": 6, "reHypnosis": "re009", "reChat": "re013", "reSilence": "re017", "reObserve": "re003" }
     },
     "appearance": {
       "bands": [
@@ -73,7 +79,7 @@
   "1": {},
   "2": {
     "commands": { "hypnosis": { "alert": 32 } },
-    "absent": ["drowsy", "confuse", "haze", "guard", "awake", "paranoia"],
+    "absent": ["drowsy", "confuse", "haze", "guard", "awake", "paranoia", "sulky", "engross"],
     "appearance": {
       "bands": [
         { "minDepth": 0, "weights": { "calm": 25, "provoke": 20, "question": 15, "normal": 15, "threat": 15, "careless": 10 } },
@@ -83,6 +89,23 @@
         { "minDepth": 80, "weights": { "blank": 40, "noreact": 40, "last": 20 } }
       ],
       "afterHypnosis": ["calm", "provoke", "doubt", "threat", "punch"]
+    }
+  },
+  "3": {
+    "turns": 18,
+    "commands": { "hypnosis": { "depth": 8, "alert": 14 }, "chat": { "depth": -3, "alert": -10 } },
+    "paranoia": { "chats": 2, "within": 2, "ailment": "sulky" },
+    "absent": ["confuse", "focus", "haze", "guard", "awake", "paranoia", "rebel", "conceit", "daze"],
+    "behaviors": { "sleepy": { "gains": { "chat": "sulky" }, "reChat": "re023" } },
+    "appearance": {
+      "bands": [
+        { "minDepth": 0, "weights": { "calm": 20, "normal": 20, "careless": 20, "question": 20, "daydream": 10, "curious": 10 } },
+        { "minDepth": 20, "weights": { "leave": 20, "curious": 15, "careless": 15, "normal": 15, "daydream": 10, "question": 10, "doubt": 10 } },
+        { "minDepth": 40, "weights": { "leave": 20, "sleepy": 20, "curious": 15, "doubt": 15, "calm": 15, "daydream": 10 } },
+        { "minDepth": 60, "weights": { "lean": 25, "sleepy": 20, "leave": 20, "mute": 20, "daydream": 10 } },
+        { "minDepth": 80, "weights": { "blank": 40, "noreact": 40, "last": 20 } }
+      ],
+      "afterHypnosis": ["calm", "doubt"]
     }
   }
 }

@@ -46,5 +46,27 @@
     "complete": "face_complete",
     "leave": null,
     "bodies": { "behaviors": { "punch": "b" }, "complete": "c" }
+  },
+  "3": {
+    "behaviors": {
+      "normal": null,
+      "calm": null,
+      "question": null,
+      "doubt": "face_sulky",
+      "careless": null,
+      "daydream": null,
+      "curious": null,
+      "leave": null,
+      "sleepy": "face_sleepy",
+      "lean": "face_sleepy",
+      "mute": "face_hollow",
+      "reject": "face_sulky",
+      "blank": "face_hollow",
+      "last": null,
+      "noreact": "face_hollow"
+    },
+    "complete": "face_complete",
+    "leave": null,
+    "bodies": { "behaviors": {}, "complete": "b" }
   }
 }

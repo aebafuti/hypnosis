@@ -3,7 +3,8 @@
   "character": {
     "common": { "x": 25, "y": -42, "width": 1300, "height": 2100, "scale": 1 },
     "1": {},
-    "2": {"x": -20}
+    "2": {"x": -20},
+    "3": {"x": -35}
   },
   "status": { "x": 24, "y": 24, "width": 678, "height": 128 },
   "sound": { "x": 992, "y": 16, "width": 72, "height": 72 },

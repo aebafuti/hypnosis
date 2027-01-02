@@ -107,7 +107,7 @@ export function gameScene(go: Navigation, characterId: CharacterId): Scene {
   }
 
   async function showChanges(command: Command, result: TurnResult, wasCalm: boolean, reaction?: Reaction): Promise<void> {
-    const { depthChange, alertChange, endDepthChange, endAlertChange, gained, attack } = result
+    const { depthChange, alertChange, endDepthChange, endAlertChange, turnsChange, gained, attack } = result
     if (attack) showAttack(attack)
     if (reaction) bubble.say(reaction.text)
     if (reaction?.face) character.showFace(reaction.face)
@@ -129,6 +129,14 @@ export function gameScene(go: Navigation, characterId: CharacterId): Scene {
       if (endAlertChange !== 0) status.alert.showChange(endAlertChange)
       if (wasCalm && !warned && state.alert >= balance.awakeAlert) sound.playSe('se_warning')
       await timeline.wait(600)
+    }
+
+    if (turnsChange !== 0) {
+      const more = turnsChange > 0
+      status.setTurns(state.turnsLeft)
+      sound.playSe(more ? 'se_buff' : 'se_debuff')
+      toast(element, fill(more ? ui.game.turnsUp : ui.game.turnsDown, { turns: Math.abs(turnsChange) }), more)
+      await timeline.wait(900)
     }
 
     for (const id of gained) {

@@ -51,6 +51,12 @@ const icons = {
     size: 112,
     body: '<path d="M32 32Q35 27 39 31T37 41T24 40T21 25T37 17T50 31T43 50T21 53T8 32T21 9"/><path d="M52 6V14M48 10H56M56 50V58M52 54H60"/>',
   },
+  // きらめく星。目の形は観察の強化と紛らわしいので使わない
+  engross: {
+    color: 'pink',
+    size: 112,
+    body: `<path d="M26 12Q29 35 50 38Q29 41 26 64Q23 41 2 38Q23 35 26 12Z"/><g fill="#ffb5e4" stroke="none"><path transform="translate(50 13) scale(1.2)" d="${STAR}"/><path transform="translate(54 56) scale(.8)" d="${STAR}"/></g>`,
+  },
   boost: { color: 'pink', size: 112, body: EYE },
 
   guard: {
@@ -75,6 +81,13 @@ const icons = {
     color: 'blue',
     size: 112,
     body: '<path d="M25 6Q26 24 7 25M39 6Q38 24 57 25M25 58Q26 40 7 39M39 58Q38 40 57 39"/>',
+  },
+
+  // ふくれ面
+  sulky: {
+    color: 'blue',
+    size: 112,
+    body: '<circle cx="32" cy="32" r="27"/><path d="M15 22L26 27M49 22L38 27M25 46Q32 38 39 46"/><path d="M12 37Q17 33 20 38M52 37Q47 33 44 38"/>',
   },
 
   sound_on: { color: 'violet', size: 144, body: SPEAKER + '<path d="M41 24Q47 32 41 40M48 16Q60 32 48 48"/>' },

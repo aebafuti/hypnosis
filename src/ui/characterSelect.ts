@@ -1,7 +1,7 @@
 import { sound } from '../audio/sound'
 import { assetUrl } from '../core/assets'
 import { CHARACTER_ICONS, CHARACTERS, type CharacterId } from '../core/character'
-import { isCleared } from '../core/progress'
+import { isCleared, isUnlocked } from '../core/progress'
 import { fill, ui } from '../core/text'
 import layout from '../data/layout.json'
 import { el, place } from './dom'
@@ -14,9 +14,10 @@ function characterIcon(id: CharacterId): HTMLElement {
   return icon
 }
 
-/** タイトルの左上に並べる、キャラクターのアイコン。押すと相手を切り替える。未クリアの相手は灰色にする */
+/** タイトルの左上に並べる、選べるキャラクターのアイコン。押すと相手を切り替える。未クリアの相手は灰色にする */
 export function createCharacterSelect(selected: CharacterId, onSelect: (id: CharacterId) => void): HTMLElement {
-  const buttons = CHARACTERS.map((id) => {
+  const characters = CHARACTERS.filter(isUnlocked)
+  const buttons = characters.map((id) => {
     const cleared = isCleared(id)
     const button = el('button', {
       class: `panel character-button ${cleared ? '' : 'uncleared'}`,
@@ -33,7 +34,7 @@ export function createCharacterSelect(selected: CharacterId, onSelect: (id: Char
     })
     return button
   })
-  const update = () => buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(CHARACTERS[i] === selected)))
+  const update = () => buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(characters[i] === selected)))
   update()
 
   const element = el('div', { class: 'character-select', children: buttons })

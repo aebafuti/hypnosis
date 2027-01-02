@@ -9,6 +9,8 @@ export interface GameState {
   depth: number
   alert: number
   turnsLeft: number
+  /** 経過したターン数。残りターンは増えることがあるため、別に数える */
+  turn: number
   behavior: Behavior
   /** 状態異常ごとの残りターン */
   ailments: Partial<Record<Ailment, number>>
@@ -19,7 +21,7 @@ export interface GameState {
   boost: number
   /** 直前に観察し、今の行動が見えている */
   revealed: boolean
-  /** 雑談を使ったときの残りターン */
+  /** 雑談を使ったときの経過ターン */
   chatTurns: number[]
   /** 催眠を一度でも使った */
   hypnotized: boolean
@@ -37,6 +39,8 @@ export interface TurnResult {
   /** ターン終了時の変動 */
   endDepthChange: number
   endAlertChange: number
+  /** 1ターンの消費とは別に増減した残りターン */
+  turnsChange: number
   gained: Ailment[]
   /** 相手が殴ってきたターンの結果。殴ってこなければ null */
   attack: 'hit' | 'evaded' | null
@@ -53,6 +57,7 @@ export function createGame(balance: Balance): GameState {
     depth: 0,
     alert: 0,
     turnsLeft: balance.turns,
+    turn: 0,
     behavior: 'normal',
     ailments: {},
     lastCommand: null,
@@ -108,6 +113,11 @@ export function baseChange(state: GameState, command: Command): Change {
       // 深度が増える雑談（質問・疑念への受け答え）は、有利な効果として強化する
       if (depth > 0) depth *= favor
       fall = base.alert * favor * (behavior.chatAlert ?? 1) * rateOf(active, 'chatAlert')
+      for (const { chatRise } of active) {
+        if (!chatRise) continue
+        fall = 0
+        rise += chatRise
+      }
       break
     case 'silence': {
       const bonus = active.reduce((sum, rule) => sum + (rule.silenceDepth ?? 0), behavior.silenceDepth ?? 0)
@@ -194,7 +204,7 @@ export function takeTurn(state: GameState, command: Command, random: Random = Ma
     repeat: repeatCount(state, command),
     boost: command === 'observe' ? (behavior.observeBoost ?? balance.observeBoost) : 1,
     revealed: false,
-    chatTurns: command === 'chat' ? [...state.chatTurns, state.turnsLeft] : state.chatTurns,
+    chatTurns: command === 'chat' ? [...state.chatTurns, state.turn] : state.chatTurns,
     hypnotized: state.hypnotized || command === 'hypnosis',
   }
   const result: TurnResult = {
@@ -203,6 +213,7 @@ export function takeTurn(state: GameState, command: Command, random: Random = Ma
     alertChange: settled.alertAfter - state.alert,
     endDepthChange: settled.depth - settled.depthAfter,
     endAlertChange: settled.alert - settled.alertAfter,
+    turnsChange: 0,
     gained: [],
     attack: attackResult(state, command),
   }
@@ -223,7 +234,10 @@ export function takeTurn(state: GameState, command: Command, random: Random = Ma
   updateByDepth(state, next, result.gained)
   next.awakeLocked = next.alert >= balance.awakeAlert
 
-  next.turnsLeft -= 1
+  next.turn += 1
+  const turnsAfter = state.turnsLeft - 1
+  next.turnsLeft = Math.max(0, turnsAfter + (behavior.turnGain?.[command] ?? 0))
+  result.turnsChange = next.turnsLeft - turnsAfter
   if (next.turnsLeft <= 0) {
     next.outcome = 'timeout'
     return result
@@ -274,9 +288,9 @@ function gainedAilments(
     gained.add('haze')
   }
 
-  const { chats, within } = balance.paranoia
-  const recent = after.chatTurns.filter((turn) => turn - before.turnsLeft < within)
-  if (command === 'chat' && recent.length >= chats) gained.add('paranoia')
+  const { chats, within, ailment } = balance.paranoia
+  const recent = after.chatTurns.filter((turn) => before.turn - turn < within)
+  if (command === 'chat' && recent.length >= chats) gained.add(ailment)
 
   if (after.alert >= balance.awakeAlert && !before.awakeLocked) gained.add('awake')
 
@@ -309,17 +323,25 @@ export function drawBehavior(state: GameState, random: Random): Behavior {
 }
 
 /** 警戒心を下げたいとき、雑談より沈黙が向いている行動 */
-const CALM_BY_SILENCE: Behavior[] = ['think', 'sleepy', 'resist', 'mute', 'noreact', 'threat']
+const CALM_BY_SILENCE: Behavior[] = ['think', 'sleepy', 'resist', 'mute', 'noreact', 'threat', 'curious', 'lean']
 /** 警戒心を下げたいときでも、観察が向いている行動 */
 const CALM_BY_OBSERVE: Behavior[] = ['last', 'punch']
 /** 警戒心が低くても、催眠より先に対処した方がよい行動 */
-const HANDLE_FIRST: Behavior[] = ['reject', 'resist', 'threat', 'punch', 'boast', 'last']
+const HANDLE_FIRST: Behavior[] = ['reject', 'resist', 'threat', 'punch', 'boast', 'last', 'lean']
 
 /** 観察した次のターンに光らせるコマンド（docs/仕様/相手の行動.md の「有効なコマンドの表示」） */
 export function adviceFor(state: GameState): Command {
-  const { balance, behavior } = state
-  if (behavior === 'question') return 'chat'
-  if (state.ailments.haze) return 'silence'
+  const { balance, behavior, ailments } = state
+  const chatRise = activeRules(state).reduce((sum, rule) => sum + (rule.chatRise ?? 0), 0)
+  // 雑談が逆効果のときは、沈黙で落ち着かせる
+  const calmByChat = chatRise > 0 ? 'silence' : 'chat'
+  // 残りターンが減るより、引き止めて警戒される方がよい。ただし負けるなら引き止めない
+  if (behavior === 'leave') {
+    return state.alert + baseChange(state, 'chat').alert * (1 + balance.variance) >= balance.max ? 'silence' : 'chat'
+  }
+  if (behavior === 'daydream') return 'observe'
+  if (behavior === 'question') return calmByChat
+  if (ailments.haze) return 'silence'
 
   // 深度は最も小さく、警戒心は最も大きく動いた場合で考える
   const low = 1 - balance.variance
@@ -331,13 +353,15 @@ export function adviceFor(state: GameState): Command {
   // 負けるか、《覚醒》で深度を失うほど警戒されるなら、先に落ち着かせる
   if (worst.outcome === 'alert' || worst.alert >= balance.awakeAlert) {
     if (CALM_BY_SILENCE.includes(behavior)) return 'silence'
-    return CALM_BY_OBSERVE.includes(behavior) ? 'observe' : 'chat'
+    return CALM_BY_OBSERVE.includes(behavior) ? 'observe' : calmByChat
   }
 
-  const { advice } = balance.behaviors[behavior]
+  const rule = balance.behaviors[behavior]
+  const advice = rule.advice === 'chat' ? calmByChat : rule.advice
   if (HANDLE_FIRST.includes(behavior)) return advice
-  // 《慢心》は次の催眠で消えるので、隙があるうちに使う
-  if (state.ailments.conceit) return 'hypnosis'
+  // 《慢心》《夢中》は次の催眠で消えるので、隙があるうちに使う
+  if (ailments.conceit || ailments.engross) return 'hypnosis'
+  if (behavior === 'curious') return advice
   // 警戒心が低いうちは、落ち着かせるより催眠を進めた方がよい
   return advice !== 'observe' && state.alert < balance.adviceMinAlert ? 'hypnosis' : advice
 }
